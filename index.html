@@ -62,6 +62,15 @@ input{width:100%;border:3px solid var(--p);border-radius:16px;padding:14px;font-
 .splash{position:fixed;inset:0;background:linear-gradient(135deg,var(--p),var(--p2));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:30;animation:out .6s 1.4s forwards}
 .splash div{font-size:6rem;animation:bob 1s infinite}.splash b{font-size:1.8rem}
 @keyframes out{to{opacity:0;visibility:hidden}}
+.foot{grid-template-columns:1fr 1fr!important}.foot small{opacity:.9}
+.arena{position:relative;height:270px;overflow:hidden;border-radius:18px;background:linear-gradient(#bfe4ff,#e3d6ff);margin-top:6px}
+.dark .arena{background:linear-gradient(#1d2b5e,#3a2a6e)}
+.bub{position:absolute;left:0;top:0;width:88px;height:88px;border-radius:50%;border:0;color:#fff;font-weight:800;font-size:.9rem;line-height:1.1;padding:4px;box-shadow:inset -6px -8px 14px rgba(0,0,0,.22),inset 6px 6px 10px rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.2);text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.gridb{display:grid;gap:6px}
+.cb{border:0;border-radius:12px;background:rgba(124,77,255,.13);font-size:1.5rem;padding:7px 0;color:var(--fg)}.cb.ok{background:rgba(46,204,113,.35)}
+.mc{aspect-ratio:1;border:0;border-radius:14px;font-size:1.9rem;color:#fff;background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 3px 0 rgba(0,0,0,.18)}.mc.up{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 3px var(--p)}.mc.ok{background:rgba(46,204,113,.3)}
+.dp{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin-top:10px}.dp button{height:56px;border:0;border-radius:14px;font-size:1.5rem;background:var(--p);color:#fff}
+.sl{display:inline-block;width:38px;height:46px;border-bottom:4px solid var(--p);font-size:1.6rem;font-weight:800;margin:3px;text-align:center}
 </style></head><body>
 <div id="app"></div>
 <div class="splash"><div>🧠</div><b>CABEÇA LOUCA</b></div>
@@ -104,30 +113,58 @@ function daily(){const day=CL.dayNum(),dn=S.daily[day],h=Object.keys(S.daily).so
 function start(n){if(!CL.unlocked(S,n))n=S.cur;isDaily=false;L=CL.build(n);hints=0;hv=[];render()}
 function startDaily(){isDaily=true;L=CL.build(CL.dailyLevel(CL.dayNum()),1000);hints=0;hv=[];render()}
 
-function render(){const my=++tok;sel=null;ord=[];pt=t0=Date.now();
- const pct=Object.keys(S.done).length/2;let c='';
- if(L.show)c+=`<div class=show id=sh>${L.show.join(' ')}</div>`;
- if(L.pat)c+=`<div class=pat>${L.pat.join(' ')} ❓</div>`;
- if(L.grid)c+=`<div class=grid>${L.grid.map(r=>r.join('')).join('<br>')}</div>`;
- if(L.maze)c+=`<div class=grid style="letter-spacing:0">${L.maze.map(r=>[...r].map(x=>({'#':'⬛','.':'⬜',S:'🧠',G:'🍎'}[x])).join('')).join('<br>')}</div>`;
- let a='';
- if(L.type=='choice')a=`<div class=opts>${L.opts.map((o,i)=>`<button class=opt onclick=pick(${i})>${o}</button>`).join('')}</div>`;
- else if(L.type=='input')a=`<input id=inp autocomplete=off ${typeof L.ans=='number'?'inputmode=numeric':''} placeholder="A tua resposta">`;
- else a=`<div class=opts id=ob>${L.items.map((o,i)=>`<button class=opt onclick=tap(${i})>${o}</button>`).join('')}</div><p id=oo style="text-align:center;color:var(--mut);min-height:1.4em"></p>`;
- scr(`${bgE()}<div class=top><button class=pill onclick=menu() style="border:0;color:var(--fg)">←</button><div class=t>${isDaily?'📅 Desafio Diário':'Nível '+L.n}</div><div class=pill id=co>🪙 ${S.coins}</div></div>
+let lives=3,ST=null,M='';
+const heart=()=>'❤️'.repeat(Math.max(lives,0))+'🖤'.repeat(3-Math.max(lives,0));
+const $p=x=>{document.getElementById('pl').innerHTML=x};
+function render(){const my=++tok;lives=3;ord=[];sel=null;ST=null;pt=t0=Date.now();M=CL.mode(L);
+ const pct=Object.keys(S.done).length/2,T={maze:'Leva o 🧠 até à 🍎! Usa as setas ou desliza o dedo.',memory:'Vira as cartas e encontra todos os pares!',spot:'Toca no emoji diferente!',count:`Toca em todos os ${L.target}!`};
+ scr(`${bgE()}<div class=top><button class=pill onclick=menu() style="border:0;color:var(--fg)">←</button><div class=t>${isDaily?'📅 Diário':'Nível '+L.n}</div><div class=pill id=lf>${heart()}</div><div class=pill id=co>🪙 ${S.coins}</div></div>
  <div class=bar><i style="width:${pct}%"></i></div>
- <div class="card" id=card><span class=tag>${L.catName}</span><div class=q>${L.q}</div>${c}<div id=ans ${L.show?'style=display:none':''}>${a}</div><div id=hs>${hv.map(x=>`<div class=hint>💡 ${x}</div>`).join('')}</div></div>
- <div class=foot><button class=b onclick=verify()>VERIFICAR</button><button class="b b3" onclick=hint()>💡 PISTA<br><small>🪙${hints<3?CL.hintCost(hints):'—'}</small></button><button class="b bg5" onclick=render()>🔄</button></div>`);
- if(L.show){setTimeout(()=>{if(my!=tok)return;document.getElementById('sh').innerHTML='🙈 Memorizado!';document.getElementById('ans').style.display='';pt=t0=Date.now()},L.ms)}}
-function pick(i){sel=L.opts[i];document.querySelectorAll('.opt').forEach((b,j)=>b.classList.toggle('on',j==i));beep(600,.05)}
-function tap(i){const it=L.items[i],p=ord.indexOf(it);if(p>=0)ord.splice(p);else ord.push(it);
- document.querySelectorAll('#ob .opt').forEach((b,j)=>{const k=ord.indexOf(L.items[j]);b.classList.toggle('on',k>=0);b.innerHTML=L.items[j]+(k>=0?`<small>${k+1}º</small>`:'')});beep(600,.05)}
-function hint(){if(hints>=3)return toast('Já usaste as 3 pistas');const c=CL.hintCost(hints);if(S.coins<c)return toast('Moedas insuficientes 🪙');
- S.coins-=c;S.hints++;hv.push(L.h[hints]);hints++;save();sndCoin();render2()}
-function render2(){document.getElementById('hs').innerHTML=hv.map(x=>`<div class=hint>💡 ${x}</div>`).join('');document.getElementById('co').textContent='🪙 '+S.coins;document.querySelector('.foot .b3').innerHTML=`💡 PISTA<br><small>🪙${hints<3?CL.hintCost(hints):'—'}</small>`}
-function verify(){let v=L.type=='input'?document.getElementById('inp').value.trim():L.type=='order'?ord:sel;
- if(!v||(L.type=='order'&&v.length<L.items.length))return toast('Responde primeiro 🙂');
- if(CL.check(L,v))win();else{S.streak=0;save();sndNo();const c=document.getElementById('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');toast('Resposta errada, tenta outra vez!')}}
+ <div class=card id=card><span class=tag>${L.catName}</span><div class=q>${T[M]||L.q}</div>${L.pat?`<div class=pat>${L.pat.join(' ')} ❓</div>`:''}<div id=pl></div><div id=hs>${hv.map(x=>`<div class=hint>💡 ${x}</div>`).join('')}</div></div>
+ <div class=foot><button class="b b3" onclick=hint()>💡 PISTA <small>🪙${hints<3?CL.hintCost(hints):'—'}</small></button><button class="b bg5" onclick=render()>🔄 REINICIAR</button></div>`);
+ ({maze:mzInit,memory:memInit,spot:gridInit,count:gridInit,word:wordInit,order:ordInit,bubbles:bubInit})[M](my)}
+function lose(){lives--;S.streak=0;sndNo();document.getElementById('lf').textContent=heart();const c=document.getElementById('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+ if(lives<=0){tok++;save();const o=document.createElement('div');o.className='ov';o.innerHTML='<div class=card><h2>💥 Sem vidas!</h2><p>Não desistas, tenta outra vez!</p><div class=col><button class=b onclick="this.closest(\'.ov\').remove();render()">TENTAR DE NOVO</button><button class="b bg5" onclick="this.closest(\'.ov\').remove();menu()">MENU</button></div></div>';document.body.appendChild(o)}}
+function hint(){if(hints>=3)return toast('Já usaste as 3 pistas');const c=CL.hintCost(hints);if(S.coins<c)return toast('Moedas insuficientes 🪙');S.coins-=c;S.hints++;hv.push(L.h[hints]);hints++;save();sndCoin();
+ document.getElementById('hs').innerHTML=hv.map(x=>`<div class=hint>💡 ${x}</div>`).join('');document.getElementById('co').textContent='🪙 '+S.coins;document.querySelector('.foot .b3').innerHTML=`💡 PISTA <small>🪙${hints<3?CL.hintCost(hints):'—'}</small>`}
+/* --- LABIRINTO: andar com setas / deslizar --- */
+const DIR={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'};
+document.addEventListener('keydown',e=>{if(M=='maze'&&L&&ST&&DIR[e.key]){e.preventDefault();go(DIR[e.key])}});
+function mzInit(){ST={r:0,c:0,n:0,seen:{'0,0':1}};
+ $p('<div class=grid id=mz style="letter-spacing:0"></div><div class=dp><span></span><button onclick="go(\'U\')">⬆</button><span></span><button onclick="go(\'L\')">⬅</button><span></span><button onclick="go(\'R\')">➡</button><span></span><button onclick="go(\'D\')">⬇</button><span></span></div><p id=mc style="text-align:center">Passos: 0</p>');
+ const pl=document.getElementById('pl');pl.ontouchstart=e=>{if(ST){ST.x=e.touches[0].clientX;ST.y=e.touches[0].clientY}};
+ pl.ontouchend=e=>{if(!ST)return;const dx=e.changedTouches[0].clientX-ST.x,dy=e.changedTouches[0].clientY-ST.y;if(Math.max(Math.abs(dx),Math.abs(dy))>25)go(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))};mzDraw()}
+function mzDraw(){document.getElementById('mz').innerHTML=L.maze.map((row,r)=>[...row].map((x,c)=>r==ST.r&&c==ST.c?'🧠':x=='#'?'⬛':x=='G'?'🍎':ST.seen[r+','+c]?'🟪':'⬜').join('')).join('<br>');document.getElementById('mc').textContent='Passos: '+ST.n}
+function go(k){if(M!='maze'||!ST)return;const[r,c]=CL.mazeStep(L.maze,ST.r,ST.c,k);if(r==ST.r&&c==ST.c){beep(150,.08,'square',.08);vib(30);return}
+ ST.r=r;ST.c=c;ST.n++;ST.seen[r+','+c]=1;beep(440+ST.n%8*40,.06);mzDraw();if(L.maze[r][c]=='G'){ST=null;win()}}
+/* --- MEMÓRIA: virar cartas e achar pares --- */
+function memInit(){ST={d:CL.deck(L),m:[],o:[],moves:0,lock:0};memDraw()}
+function memDraw(){$p(`<div class=gridb style="grid-template-columns:repeat(4,1fr)">${ST.d.map((e,i)=>{const up=ST.m[i]||ST.o.includes(i);return`<button class="mc ${up?'up':''} ${ST.m[i]?'ok':''}" onclick=flip(${i})>${up?e:'❓'}</button>`}).join('')}</div><p style="text-align:center">Jogadas: ${ST.moves}</p>`)}
+function flip(i){const st=ST;if(!st||st.lock)return;const r=CL.memFlip(st,st.d,i);if(r=='ignore')return;beep(500,.06);memDraw();
+ if(r=='match'){sndCoin();if(st.m.filter(Boolean).length==st.d.length){ST=null;setTimeout(win,500)}}
+ if(r=='miss'){st.lock=1;vib(30);setTimeout(()=>{if(ST!==st)return;st.o=[];st.lock=0;memDraw()},800)}}
+/* --- OBSERVAÇÃO: tocar nas células --- */
+function gridInit(){ST={f:{},n:0,F:L.grid.flat()};gridDraw()}
+function gridDraw(){$p(`<div class=gridb style="grid-template-columns:repeat(${L.grid.length},1fr)">${ST.F.map((e,i)=>`<button class="cb ${ST.f[i]?'ok':''}" onclick=cell(${i})>${ST.f[i]?'✅':e}</button>`).join('')}</div>${M=='count'?`<p style="text-align:center">Encontrados: ${ST.n}</p>`:''}`)}
+function cell(i){if(!ST||ST.f[i])return;if(M=='spot'){if(i==L.ans-1){ST=null;win()}else lose();return}
+ if(ST.F[i]==L.target){ST.f[i]=1;ST.n++;sndCoin();gridDraw();if(ST.n==L.ans){ST=null;win()}}else lose()}
+/* --- PALAVRAS: montar com letras --- */
+function wordInit(){ST={t:[...L.letters],u:[],s:[]};wordDraw()}
+function wordDraw(){$p(`<div style="text-align:center">${Array.from({length:L.ans.length},(_,i)=>`<span class=sl>${ST.s[i]?ST.s[i].c:''}</span>`).join('')}</div><div class=gridb style="grid-template-columns:repeat(5,1fr);margin-top:12px">${ST.t.map((c,i)=>`<button class=cb ${ST.u.includes(i)?'style=opacity:.25':''} onclick=ltr(${i})>${c}</button>`).join('')}<button class=cb onclick=del()>⌫</button></div>`)}
+function ltr(i){if(!ST||ST.u.includes(i))return;ST.u.push(i);ST.s.push({i,c:ST.t[i]});beep(600,.05);wordDraw();
+ if(ST.s.length==L.ans.length){if(CL.check(L,ST.s.map(x=>x.c).join(''))){ST=null;win()}else{lose();if(ST){ST.u=[];ST.s=[];setTimeout(()=>ST&&wordDraw(),400)}}}}
+function del(){if(!ST||!ST.s.length)return;ST.u.pop();ST.s.pop();wordDraw()}
+/* --- ORGANIZAÇÃO: tocar pela ordem certa --- */
+function ordInit(){ST={};ordDraw()}
+function ordDraw(){$p(`<div class=opts>${L.items.map((o,i)=>{const k=ord.indexOf(o);return`<button class="opt ${k>=0?'on':''}" onclick=otap(${i})>${o}${k>=0?`<small>${k+1}º</small>`:''}</button>`}).join('')}</div>`)}
+function otap(i){if(!ST)return;const it=L.items[i],p=ord.indexOf(it);if(p>=0)ord.splice(p);else ord.push(it);beep(600,.05);ordDraw();
+ if(ord.length==L.items.length){if(CL.check(L,ord)){ST=null;win()}else{lose();ord=[];setTimeout(ordDraw,500)}}}
+/* --- BALÕES: estoura o balão com a resposta certa --- */
+function bubInit(my){ST={};$p('<div class=arena id=ar></div>');const ar=document.getElementById('ar'),W=ar.clientWidth||300,H=270,o=CL.bubbles(L),sp=.6+L.ph*.12;
+ const bs=o.map((v,i)=>{const b=document.createElement('button');b.className='bub';b.textContent=v;b.style.background=`hsl(${i*70+200},70%,58%)`;
+  b.onclick=()=>{if(!ST||b.disabled)return;const ok=L.type=='choice'?v===L.ans:CL.check(L,v);if(ok){b.style.background='#2ecc71';ST=null;win()}else{b.disabled=true;b.style.opacity=.3;lose()}};
+  ar.appendChild(b);return{b,x:i%2?W-100:10,y:H*i/o.length,v:sp*(i%2?1.15:.9),p:i*1.7}});
+ (function loop(){if(my!=tok||typeof requestAnimationFrame=='undefined')return;bs.forEach(s=>{s.y-=s.v;if(s.y<-90)s.y=H;s.p+=.03;s.b.style.transform=`translate(${s.x+Math.sin(s.p)*12}px,${s.y}px)`});requestAnimationFrame(loop)})()}
 function win(){const secs=(Date.now()-t0)/1000;endT();const r=CL.applyWin(S,L,hints,secs,isDaily,CL.dayNum());save();sndOk();rain(['⭐','🪙','✨','🧠']);
  const last=!isDaily&&L.n==200;
  const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class=card><h2>🎉 Correto!</h2><div class=stars>${[1,2,3].map(i=>`<span style="animation-delay:${i*.25}s;${i>r.stars?'filter:grayscale(1) opacity(.35)':''}">⭐</span>`).join('')}</div>

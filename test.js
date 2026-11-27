@@ -51,6 +51,22 @@ T([0,1,2].map(CL.hintCost).join()=='10,20,30','custo das pistas');
 const day=CL.dayNum(),dl=CL.build(CL.dailyLevel(day),1000);const c0=S.coins,r=CL.applyWin(S,dl,0,10,true,day);T(S.daily[day]&&r.coins==30&&S.coins==c0+30,'desafio diário dá moedas');
 T(CL.applyWin(S,dl,0,10,true,day).coins==0,'diário só premia uma vez');
 for(let d=0;d<400;d++){const n=CL.dailyLevel(CL.dayNum()+d);T(n>=1&&n<=200&&CL.check(CL.build(n,1000),CL.build(n,1000).type=='input'?String(CL.build(n,1000).ans):CL.build(n,1000).ans),'diário '+d)}
+// jogabilidade por modo de jogo
+const cnt={};
+for(const L of Ls){const M=CL.mode(L);cnt[M]=(cnt[M]||0)+1;const id='Nível '+L.n+' ['+M+']';
+ if(M=='maze'){const m=L.maze;let q=[[0,0,[]]],seen=new Set(['0,0']),path=null;
+  while(q.length){const[r,c,p]=q.shift();if(m[r][c]=='G'){path=p;break}for(const d of 'UDLR'){const[a,b]=CL.mazeStep(m,r,c,d);if((a!=r||b!=c)&&!seen.has(a+','+b)){seen.add(a+','+b);q.push([a,b,[...p,d]])}}}
+  let r=0,c=0;path&&path.forEach(d=>[r,c]=CL.mazeStep(m,r,c,d));T(path&&path.length===L.ans&&m[r][c]=='G',id+': jogável até à meta');T(CL.mazeStep(m,0,0,'U')+''=='0,0',id+': limite do mapa')}
+ if(M=='memory'){const d=CL.deck(L),st={m:[],o:[],moves:0};T(d.length==L.show.length*2,id+': baralho');
+  const b=d.findIndex((x,i)=>i&&x!==d[0]);CL.memFlip(st,d,0);T(CL.memFlip(st,d,b)=='miss',id+': par errado');st.o=[];
+  const done=new Set();d.forEach((e,i)=>{if(!done.has(e)){const j=d.indexOf(e,i+1);CL.memFlip(st,d,i);T(CL.memFlip(st,d,j)=='match',id+': par certo');done.add(e)}});
+  T(st.m.filter(Boolean).length==d.length,id+': todos os pares')}
+ if(M=='spot'){const f=L.grid.flat(),ref=f[L.ans%f.length];T(f.every((e,i)=>i==L.ans-1?e!==ref:e===ref),id+': só um diferente')}
+ if(M=='count'){T(L.grid.flat().filter(e=>e==L.target).length===L.ans&&L.ans>0,id+': alvos')}
+ if(M=='word'){T([...L.letters].sort().join('')==[...L.ans.toUpperCase()].sort().join(''),id+': letras');T(CL.check(L,L.ans.toUpperCase()),id+': palavra montada')}
+ if(M=='order')T(CL.check(L,L.ans.slice()),id+': ordem');
+ if(M=='bubbles'){const b=CL.bubbles(L);T(b.length==4&&new Set(b).size==4,id+': 4 balões distintos');T(b.filter(v=>L.type=='choice'?v===L.ans:CL.check(L,v)).length==1,id+': exatamente 1 balão certo')}}
+console.log('modos de jogo:',JSON.stringify(cnt));
 // erros e sequência
 const S2=CL.defState();S2.streak=3;S2.streak=0;T(S2.streak==0,'reset de sequência');
 console.log(`\n${ok} verificações OK, ${bad} falhas`);process.exit(bad?1:0);

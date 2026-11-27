@@ -45,7 +45,7 @@ const GEN=[
  if(k%2==0){const[a,b]=P[ri(g,0,5)],pos=ri(g,0,s*s-1),c=Array(s*s).fill(a);c[pos]=b;for(let i=0;i<s;i++)rows.push(c.slice(i*s,i*s+s));
   return{type:'input',grid:rows,q:'Qual é a posição do emoji diferente? (conta da esquerda para a direita, linha a linha, a partir de 1)',ans:pos+1,h:['Procura com calma, linha a linha.',`Está na linha ${Math.floor(pos/s)+1}.`,`Está na coluna ${pos%s+1} dessa linha.`],ex:`O diferente está na linha ${Math.floor(pos/s)+1}, coluna ${pos%s+1}: posição ${pos+1}.`}}
  const E=sh(g,EM).slice(0,3),t=E[0];let cnt=0;const cn=[];for(let i=0;i<s;i++){const r=[];let c0=0;for(let j=0;j<s;j++){const e=E[ri(g,0,2)];r.push(e);if(e==t)c0++}rows.push(r);cn.push(c0);cnt+=c0}
- return{type:'input',grid:rows,q:`Quantos ${t} existem na grelha?`,ans:cnt,h:['Conta uma linha de cada vez.',`Por linha: ${cn.join(', ')}.`,`Soma: ${cn.join(' + ')}.`],ex:`${cn.join(' + ')} = ${cnt}.`}},
+ return{type:'input',grid:rows,target:t,q:`Quantos ${t} existem na grelha?`,ans:cnt,h:['Conta uma linha de cada vez.',`Por linha: ${cn.join(', ')}.`,`Soma: ${cn.join(' + ')}.`],ex:`${cn.join(' + ')} = ${cnt}.`}},
 // 4 Lógica
 (g,d,k)=>{if(k%2==0){const m=Math.min(7,3+Math.floor(d/2)),o=sh(g,NAMES).slice(0,m),st=sh(g,o.slice(1).map((x,i)=>`${o[i]} é mais alto(a) que ${x}.`)).join(' ');let r=m,w='mais baixo';if(d>=3){r=ri(g,2,m);w=`${r}.º mais alto`}
   return{type:'choice',q:`${st} Quem é o ${w}?`,opts:o4(g,o[r-1],NAMES),ans:o[r-1],h:['Põe as pessoas numa fila, da mais alta à mais baixa.','Une as frases em cadeia: cada uma continua a anterior.',`O mais alto é ${o[0]}.`],ex:`Ordem: ${o.join(' > ')}.`}}
@@ -66,7 +66,7 @@ const GEN=[
  const a=ri(g,2,6+d),b=ri(g,2,6+d);return{type:'input',q:`Um retângulo tem área ${a*b} cm² e um lado de ${a} cm. Qual é o perímetro (em cm)?`,ans:2*(a+b),chk:`2*(${a*b}/${a}+${a})`,h:['Área = lado × lado.',`O outro lado é ${a*b} ÷ ${a}.`,`Perímetro = 2 × (${a} + ${b}).`],ex:`Outro lado ${b}; perímetro 2×(${a}+${b})=${2*(a+b)}.`}},
 // 7 Palavras
 (g,d,k)=>{const w=WORDS[Math.min(k,15)];let sc='';for(let i=0;i<30;i++){sc=sh(g,[...w]).join('');if(sc!==w)break}if(sc===w)sc=[...w].reverse().join('');
- return{type:'input',q:`Descobre a palavra escondida: ${sc.toUpperCase()}  (começa por ${w[0].toUpperCase()} e tem ${w.length} letras)`,ans:w,h:['São as mesmas letras, noutra ordem.',`Começa por "${w[0].toUpperCase()}".`,`Termina em "${w.slice(-2).toUpperCase()}".`],ex:`As letras de ${sc.toUpperCase()} formam a palavra ${w.toUpperCase()}.`}},
+ return{type:'input',letters:sc.toUpperCase(),q:`Descobre a palavra escondida: ${sc.toUpperCase()}  (começa por ${w[0].toUpperCase()} e tem ${w.length} letras)`,ans:w,h:['São as mesmas letras, noutra ordem.',`Começa por "${w[0].toUpperCase()}".`,`Termina em "${w.slice(-2).toUpperCase()}".`],ex:`As letras de ${sc.toUpperCase()} formam a palavra ${w.toUpperCase()}.`}},
 // 8 Padrões
 (g,d,k)=>{const p=2+Math.floor(d/3),cyc=sh(g,EM).slice(0,p);if(d>=5&&p>=3)cyc[p-1]=cyc[0];const len=2*p+(k%p),pat=Array.from({length:len},(_,i)=>cyc[i%p]),ans=cyc[len%p];
  return{type:'choice',pat,q:'Qual é o próximo elemento do padrão?',opts:o4(g,ans,EM),ans,h:['Descobre o grupo de emojis que se repete.',`O grupo repete-se de ${p} em ${p} elementos.`,`O grupo é ${cyc.join(' ')}. Em que ponto dele estás?`],ex:`O grupo ${cyc.join(' ')} repete-se; segue-se ${ans}.`}},
@@ -114,6 +114,12 @@ function applyWin(s,L,hints,secs,daily,day){
  const newAch=[];for(const[id,name,,f]of ACH)if(!s.ach[id]&&f(s)){s.ach[id]=1;s.coins+=25;s.earned+=25;coins+=25;newAch.push(name)}
  return{pts,stars,coins,newAch}}
 
-const CL={build,check,applyWin,defState,unlocked,hintCost,dayNum,dailyLevel,bfs,CATS,PH,ACH,norm,nd};
+const mode=L=>L.maze?'maze':L.show?'memory':L.grid?(L.target?'count':'spot'):L.letters?'word':L.type=='order'?'order':'bubbles';
+const bubbles=L=>{const g=R(L.n*53+3);if(L.type=='choice')return sh(g,L.opts);const x=Number(L.ans),c=[...new Set([1,-1,2,-2,10,-10,3,5,-3].map(d=>x+d).filter(v=>v>=0&&v!==x))];return sh(g,[String(L.ans),...sh(g,c).slice(0,3).map(String)])};
+const deck=L=>sh(R(L.n*31+7),[...L.show,...L.show]);
+function memFlip(st,d,i){if(st.m[i]||st.o.includes(i)||st.o.length>=2)return'ignore';st.o.push(i);if(st.o.length<2)return'open';st.moves++;
+ if(d[st.o[0]]===d[st.o[1]]){st.m[st.o[0]]=st.m[st.o[1]]=1;st.o=[];return'match'}return'miss'}
+function mazeStep(m,r,c,k){const[a,b]={U:[-1,0],D:[1,0],L:[0,-1],R:[0,1]}[k],x=r+a,y=c+b;return x>=0&&y>=0&&x<m.length&&y<m.length&&m[x][y]!='#'?[x,y]:[r,c]}
+const CL={mode,bubbles,deck,memFlip,mazeStep,build,check,applyWin,defState,unlocked,hintCost,dayNum,dailyLevel,bfs,CATS,PH,ACH,norm,nd};
 if(typeof module!=='undefined'&&module.exports)module.exports=CL;else root.CL=CL;
 })(typeof self!=='undefined'?self:this);
