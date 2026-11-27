@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#7c4dff"><title>Cabeça Louca</title>
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#f4f1ff;--fg:#26204a;--card:#fff;--p:#7c4dff;--p2:#ff5ea8;--ok:#2ecc71;--bad:#e74c3c;--gold:#ffc83d;--mut:#8b86b3}
+.dark{--bg:#15122b;--fg:#f1eeff;--card:#241f4a;--mut:#a39fd0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+#app{max-width:520px;margin:auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 14px);position:relative;overflow-x:hidden}
+h1{margin:0;font-size:2.4rem;line-height:1;letter-spacing:1px;background:linear-gradient(90deg,var(--p),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:6px 0 12px}
+.logo{text-align:center;padding:26px 0 18px;position:relative}
+.brain{font-size:5.5rem;animation:bob 2s ease-in-out infinite}
+.logo p{color:var(--mut);margin:8px 0 0}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+.bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.bg span{position:absolute;font-size:2rem;opacity:.13;animation:fl 14s linear infinite}
+@keyframes fl{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-20vh) rotate(360deg)}}
+.col{display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.b{border:0;border-radius:18px;padding:15px;font-size:1.05rem;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer;transition:transform .08s}
+.b:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.b2{background:linear-gradient(135deg,#00b7ff,#7c4dff)}.b3{background:linear-gradient(135deg,#ffb300,#ff6d00)}.b4{background:linear-gradient(135deg,#26c281,#00a8a8)}.bg5{background:linear-gradient(135deg,#8b86b3,#5f5a8a)}
+.b[disabled]{opacity:.45}
+.top{display:flex;align-items:center;gap:8px;position:relative;z-index:1;margin-bottom:10px}
+.top .t{flex:1;font-weight:800;text-align:center}
+.pill{background:var(--card);border-radius:20px;padding:7px 12px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.bar{height:8px;border-radius:8px;background:rgba(124,77,255,.18);overflow:hidden;margin-bottom:12px;position:relative;z-index:1}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .4s}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 4px 14px rgba(0,0,0,.08);position:relative;z-index:1;margin-bottom:12px}
+.tag{display:inline-block;background:var(--p);color:#fff;border-radius:12px;padding:3px 10px;font-size:.75rem;font-weight:800;margin-bottom:8px}
+.q{font-size:1.15rem;font-weight:700;line-height:1.4;margin-bottom:12px;white-space:pre-wrap}
+.grid{font-size:1.7rem;line-height:1.25;text-align:center;letter-spacing:2px;margin:8px 0}
+.show,.pat{font-size:2.1rem;text-align:center;padding:12px;background:rgba(124,77,255,.1);border-radius:16px;margin-bottom:12px;letter-spacing:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:3px solid transparent;border-radius:16px;background:rgba(124,77,255,.1);padding:14px 6px;font-size:1.3rem;font-weight:800;color:var(--fg);cursor:pointer}
+.opt.on{border-color:var(--p);background:rgba(124,77,255,.28)}
+.opt small{display:block;color:var(--p);font-size:.8rem}
+input{width:100%;border:3px solid var(--p);border-radius:16px;padding:14px;font-size:1.4rem;text-align:center;background:var(--card);color:var(--fg);outline:0;user-select:text}
+.hint{background:rgba(255,200,61,.22);border-left:5px solid var(--gold);border-radius:10px;padding:9px 12px;margin-top:8px;font-size:.95rem}
+.foot{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;position:relative;z-index:1}
+.foot .b{padding:13px 4px;font-size:.9rem}
+.shake{animation:sk .4s}@keyframes sk{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.ph{font-weight:800;margin:14px 0 6px;color:var(--p)}
+.lv{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;position:relative;z-index:1}
+.c{background:var(--card);border:0;border-radius:14px;padding:8px 0;font-weight:800;color:var(--fg);box-shadow:0 2px 6px rgba(0,0,0,.1);font-size:1rem}
+.c small{display:block;font-size:.6rem;height:12px}.c.lk{opacity:.4}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(124,77,255,.15)}
+.row:last-child{border:0}
+.sw{width:54px;height:30px;border-radius:20px;background:#aaa;position:relative;border:0}.sw.on{background:var(--ok)}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}.sw.on::after{left:27px}
+.ov{position:fixed;inset:0;background:rgba(10,5,40,.75);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+.ov .card{max-width:420px;width:100%;text-align:center;animation:pop .4s}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.stars{font-size:3rem}.stars span{display:inline-block;animation:st .6s both}
+@keyframes st{from{transform:scale(0) rotate(-180deg)}}
+.fall{position:fixed;top:-40px;font-size:1.6rem;animation:fa 2.2s linear forwards;z-index:10;pointer-events:none}
+@keyframes fa{to{transform:translateY(110vh) rotate(360deg)}}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;z-index:20;font-weight:700}
+.splash{position:fixed;inset:0;background:linear-gradient(135deg,var(--p),var(--p2));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:30;animation:out .6s 1.4s forwards}
+.splash div{font-size:6rem;animation:bob 1s infinite}.splash b{font-size:1.8rem}
+@keyframes out{to{opacity:0;visibility:hidden}}
+</style></head><body>
+<div id="app"></div>
+<div class="splash"><div>🧠</div><b>CABEÇA LOUCA</b></div>
+<script src="levels.js"></script>
+<script>
+const app=document.getElementById('app');
+let S=load(),L=null,hints=0,hv=[],sel=null,ord=[],pt=0,t0=0,isDaily=false,tok=0,ac,mt;
+function load(){const d=CL.defState();try{const o=JSON.parse(localStorage.getItem('cl_save')||'{}');return Object.assign(d,o,{set:Object.assign(d.set,o.set||{})})}catch(e){return d}}
+function save(){try{localStorage.setItem('cl_save',JSON.stringify(S))}catch(e){}}
+function theme(){document.body.classList.toggle('dark',!!S.set.dark)}theme();
+function beep(f,d,t,v,force){if(!S.set.sfx&&!force)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=v||.15;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(d||.15));o.stop(ac.currentTime+(d||.15))}catch(e){}}
+const vib=p=>{if(S.set.vib&&navigator.vibrate)navigator.vibrate(p)};
+const sndOk=()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*110));vib(80)};
+const sndNo=()=>{beep(160,.35,'sawtooth');vib([60,40,60])};
+const sndCoin=()=>{beep(988,.1,'square',.08);setTimeout(()=>beep(1319,.2,'square',.08),90)};
+function music(){clearInterval(mt);if(!S.set.music)return;const sc=[262,330,392,440,392,330,294,349];let i=0;mt=setInterval(()=>beep(sc[i++%8]/2,.45,'triangle',.05,true),460)}
+document.addEventListener('pointerdown',()=>music(),{once:true});
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
+function rain(e){for(let i=0;i<26;i++){const s=document.createElement('span');s.className='fall';s.textContent=e[i%e.length];s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3200)}}
+function endT(){if(pt){S.time+=(Date.now()-pt)/1000;pt=0;save()}}
+const scr=h=>{app.innerHTML=h};
+const bgE=()=>'<div class=bg>'+Array.from({length:14},(_,i)=>`<span style="left:${i*7.3}%;animation-delay:-${i*1.9}s">${['🧠','🔢','❓','🧩','💡','➕'][i%6]}</span>`).join('')+'</div>';
+const backTop=(t,r)=>`<div class=top><button class=pill onclick=menu() style="border:0;color:var(--fg)">←</button><div class=t>${t}</div><div class=pill>🪙 ${S.coins}</div></div>`;
+
+function menu(){endT();L=null;tok++;scr(`${bgE()}<div class=logo><div class=brain>🧠</div><h1>CABEÇA<br>LOUCA</h1><p>200 níveis de puro raciocínio</p></div><div class=col>
+<button class=b onclick="start(S.cur)">▶ JOGAR (nível ${S.cur})</button>
+<button class="b b2" onclick=levels()>🧩 SELECIONAR NÍVEL</button>
+<button class="b b3" onclick=daily()>📅 DESAFIO DIÁRIO</button>
+<button class="b b4" onclick=ach()>🏆 CONQUISTAS</button>
+<button class="b b4" onclick=stats()>📊 ESTATÍSTICAS</button>
+<button class="b bg5" onclick=sets()>⚙️ DEFINIÇÕES</button>
+<button class="b bg5" onclick=about()>ℹ️ SOBRE O JOGO</button></div>`)}
+
+function levels(){endT();let h=backTop('Níveis');for(let p=0;p<10;p++){h+=`<div class=ph>Fase ${p+1} — ${CL.PH[p]}</div><div class=lv>`;for(let i=1;i<=20;i++){const n=p*20+i,o=S.done[n],u=CL.unlocked(S,n);h+=`<button class="c ${u?'':'lk'}" ${u?`onclick=start(${n})`:''}>${u?n:'🔒'}<small>${o?'⭐'.repeat(o.stars):''}</small></button>`}h+='</div>'}scr(bgE()+h)}
+
+function daily(){const day=CL.dayNum(),dn=S.daily[day],h=Object.keys(S.daily).sort((a,b)=>b-a).slice(0,15);
+ scr(`${bgE()}${backTop('Desafio Diário')}<div class=card><div class=q>${dn?'✅ Já concluíste o desafio de hoje!':'Um novo quebra-cabeças todos os dias. Recompensa: 🪙 20 moedas + pontuação a dobrar.'}</div><button class="b b3" style="width:100%" onclick=startDaily()>${dn?'JOGAR DE NOVO (sem recompensa)':'JOGAR AGORA'}</button></div>
+ <div class=card><b>Histórico</b>${h.length?h.map(d=>`<div class=row><span>${new Date(d*864e5).toLocaleDateString('pt-PT',{timeZone:'UTC'})}</span><span>${'⭐'.repeat(S.daily[d].stars)} ${S.daily[d].pts} pts</span></div>`).join(''):'<p style="color:var(--mut)">Ainda não concluíste nenhum desafio diário.</p>'}</div>`)}
+
+function start(n){if(!CL.unlocked(S,n))n=S.cur;isDaily=false;L=CL.build(n);hints=0;hv=[];render()}
+function startDaily(){isDaily=true;L=CL.build(CL.dailyLevel(CL.dayNum()),1000);hints=0;hv=[];render()}
+
+function render(){const my=++tok;sel=null;ord=[];pt=t0=Date.now();
+ const pct=Object.keys(S.done).length/2;let c='';
+ if(L.show)c+=`<div class=show id=sh>${L.show.join(' ')}</div>`;
+ if(L.pat)c+=`<div class=pat>${L.pat.join(' ')} ❓</div>`;
+ if(L.grid)c+=`<div class=grid>${L.grid.map(r=>r.join('')).join('<br>')}</div>`;
+ if(L.maze)c+=`<div class=grid style="letter-spacing:0">${L.maze.map(r=>[...r].map(x=>({'#':'⬛','.':'⬜',S:'🧠',G:'🍎'}[x])).join('')).join('<br>')}</div>`;
+ let a='';
+ if(L.type=='choice')a=`<div class=opts>${L.opts.map((o,i)=>`<button class=opt onclick=pick(${i})>${o}</button>`).join('')}</div>`;
+ else if(L.type=='input')a=`<input id=inp autocomplete=off ${typeof L.ans=='number'?'inputmode=numeric':''} placeholder="A tua resposta">`;
+ else a=`<div class=opts id=ob>${L.items.map((o,i)=>`<button class=opt onclick=tap(${i})>${o}</button>`).join('')}</div><p id=oo style="text-align:center;color:var(--mut);min-height:1.4em"></p>`;
+ scr(`${bgE()}<div class=top><button class=pill onclick=menu() style="border:0;color:var(--fg)">←</button><div class=t>${isDaily?'📅 Desafio Diário':'Nível '+L.n}</div><div class=pill id=co>🪙 ${S.coins}</div></div>
+ <div class=bar><i style="width:${pct}%"></i></div>
+ <div class="card" id=card><span class=tag>${L.catName}</span><div class=q>${L.q}</div>${c}<div id=ans ${L.show?'style=display:none':''}>${a}</div><div id=hs>${hv.map(x=>`<div class=hint>💡 ${x}</div>`).join('')}</div></div>
+ <div class=foot><button class=b onclick=verify()>VERIFICAR</button><button class="b b3" onclick=hint()>💡 PISTA<br><small>🪙${hints<3?CL.hintCost(hints):'—'}</small></button><button class="b bg5" onclick=render()>🔄</button></div>`);
+ if(L.show){setTimeout(()=>{if(my!=tok)return;document.getElementById('sh').innerHTML='🙈 Memorizado!';document.getElementById('ans').style.display='';pt=t0=Date.now()},L.ms)}}
+function pick(i){sel=L.opts[i];document.querySelectorAll('.opt').forEach((b,j)=>b.classList.toggle('on',j==i));beep(600,.05)}
+function tap(i){const it=L.items[i],p=ord.indexOf(it);if(p>=0)ord.splice(p);else ord.push(it);
+ document.querySelectorAll('#ob .opt').forEach((b,j)=>{const k=ord.indexOf(L.items[j]);b.classList.toggle('on',k>=0);b.innerHTML=L.items[j]+(k>=0?`<small>${k+1}º</small>`:'')});beep(600,.05)}
+function hint(){if(hints>=3)return toast('Já usaste as 3 pistas');const c=CL.hintCost(hints);if(S.coins<c)return toast('Moedas insuficientes 🪙');
+ S.coins-=c;S.hints++;hv.push(L.h[hints]);hints++;save();sndCoin();render2()}
+function render2(){document.getElementById('hs').innerHTML=hv.map(x=>`<div class=hint>💡 ${x}</div>`).join('');document.getElementById('co').textContent='🪙 '+S.coins;document.querySelector('.foot .b3').innerHTML=`💡 PISTA<br><small>🪙${hints<3?CL.hintCost(hints):'—'}</small>`}
+function verify(){let v=L.type=='input'?document.getElementById('inp').value.trim():L.type=='order'?ord:sel;
+ if(!v||(L.type=='order'&&v.length<L.items.length))return toast('Responde primeiro 🙂');
+ if(CL.check(L,v))win();else{S.streak=0;save();sndNo();const c=document.getElementById('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');toast('Resposta errada, tenta outra vez!')}}
+function win(){const secs=(Date.now()-t0)/1000;endT();const r=CL.applyWin(S,L,hints,secs,isDaily,CL.dayNum());save();sndOk();rain(['⭐','🪙','✨','🧠']);
+ const last=!isDaily&&L.n==200;
+ const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class=card><h2>🎉 Correto!</h2><div class=stars>${[1,2,3].map(i=>`<span style="animation-delay:${i*.25}s;${i>r.stars?'filter:grayscale(1) opacity(.35)':''}">⭐</span>`).join('')}</div>
+ <p><b>+${r.pts} pontos</b> · 🪙 +${r.coins}</p><p style="color:var(--mut)">${L.ex}</p>${r.newAch.map(n=>`<p>🏆 Conquista: <b>${n}</b></p>`).join('')}
+ ${last?'<p><b>Terminaste os 200 níveis! És uma verdadeira CABEÇA LOUCA! 🧠🔥</b></p>':''}
+ <div class=col>${isDaily||last?'':'<button class=b onclick="this.closest(\'.ov\').remove();start('+(L.n+1)+')">PRÓXIMO NÍVEL ▶</button>'}<button class="b bg5" onclick="this.closest('.ov').remove();${isDaily?'daily()':'levels()'}">${isDaily?'VOLTAR':'NÍVEIS'}</button></div></div>`;
+ document.body.appendChild(o);if(r.coins)setTimeout(sndCoin,700)}
+
+function ach(){scr(`${bgE()}${backTop('Conquistas')}<div class=card>${CL.ACH.map(a=>`<div class=row><span>${S.ach[a[0]]?'🏆':'🔒'} <b>${a[1]}</b><br><small style="color:var(--mut)">${a[2]} · +25 🪙</small></span><span>${S.ach[a[0]]?'✅':''}</span></div>`).join('')}</div>`)}
+function stats(){const n=Object.keys(S.done).length,m=Math.floor(S.time/60),h=Math.floor(m/60);
+ const R=[['Níveis concluídos',n+' / 200'],['Progresso',(n/2).toFixed(1)+'%'],['Estrelas',S.stars+' / 600 ⭐'],['Moedas ganhas','🪙 '+S.earned],['Pontuação total',S.score],['Pistas usadas',S.hints],['Melhor sequência certa',S.best],['Tempo total',h+'h '+(m%60)+'min']];
+ scr(`${bgE()}${backTop('Estatísticas')}<div class=card>${R.map(r=>`<div class=row><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>`)}
+function tog(k){S.set[k]=S.set[k]?0:1;save();theme();if(k=='music')music();sets()}
+function sets(){const T=(k,l)=>`<div class=row><span>${l}</span><button class="sw ${S.set[k]?'on':''}" onclick="tog('${k}')"></button></div>`;
+ scr(`${bgE()}${backTop('Definições')}<div class=card>${T('music','🎵 Música')}${T('sfx','🔊 Efeitos sonoros')}${T('vib','📳 Vibração')}${T('dark','🌙 Tema escuro')}</div>
+ <button class="b" style="width:100%;background:var(--bad)" onclick=reset()>🗑 REINICIAR PROGRESSO</button>`)}
+function reset(){if(confirm('Tens a certeza? Todo o progresso será apagado.')){const s=S.set;S=CL.defState();S.set=s;save();toast('Progresso reiniciado');menu()}}
+function about(){scr(`${bgE()}${backTop('Sobre o jogo')}<div class=card><div class=brain style="font-size:3.5rem;text-align:center">🧠</div><p><b>Cabeça Louca</b> — jogo de quebra-cabeças com 200 níveis em 10 fases: matemática, sequências, memória, observação, lógica, enigmas, geometria, palavras, padrões, organização, labirintos e associação.</p><p>Funciona offline e guarda o progresso automaticamente no dispositivo. Pistas custam moedas (10, 20 e 30 🪙) — nunca há pagamentos obrigatórios.</p><p style="color:var(--mut)">Versão 1.0</p></div>`)}
+menu();
+</script></body></html>
